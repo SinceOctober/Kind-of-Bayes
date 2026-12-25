@@ -10,9 +10,9 @@
     const base = 60 + doPc - (doPc > 6 ? 12 : 0);                 // midi of undotted 1
     const per = width < 520 ? 2 : (score.beats === 3 ? 4 : 4), padX = 8, W = width - padX * 2;
     const rows = Math.ceil(score.bars / per), RH = 92, top = 44, H = top + rows * RH + 8;
-    const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${H}" width="${width}" height="${H}" role="img" aria-label="简谱" font-family="'Noto Serif SC','Songti SC',Georgia,serif" fill="currentColor">`];
+    const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${H}" width="${width}" height="${H}" role="img" aria-label="Numbered notation" font-family="'Noto Serif SC','Songti SC',Georgia,serif" fill="currentColor">`];
     const keyTxt = '1=' + S.KEYNAMES[f].replace('b', '♭').replace('#', '♯');
-    o.push(`<text x="${padX}" y="24" font-size="16">${keyTxt}</text><text x="${padX + 62}" y="24" font-size="16">${score.beats}/4</text><text x="${padX + 104}" y="24" font-size="15">♩=${Math.round(score.tempo)}${score.swing > 0.53 ? '（Swing）' : ''}</text>`);
+    o.push(`<text x="${padX}" y="24" font-size="16">${keyTxt}</text><text x="${padX + 62}" y="24" font-size="16">${score.beats}/4</text><text x="${padX + 104}" y="24" font-size="15">♩=${Math.round(score.tempo)}${score.swing > 0.53 ? ' (Swing)' : ''}</text>`);
     const events = []; let prevTie = null;
     for (let b = 0; b < score.bars; b++) {
       const row = Math.floor(b / per), col = b % per, bw = W / per, x0 = padX + col * bw, y = top + row * RH + 46;

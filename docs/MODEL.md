@@ -1,42 +1,44 @@
-# The model 模型
+# The model
 
-A piece is one draw from a posterior. 一首曲子是后验的一次抽样。
+**English** | [简体中文](MODEL.zh-CN.md)
 
-## Unknowns 未知量
+A piece is one draw from a posterior.
 
-| Symbol | Meaning | Prior |
-|---|---|---|
-| θ (12) | colour, density, syncopation, motif repetition, leap size, chord adherence, register, register span, swing, laid-back timing, rubato, tempo | Normal around the weighted mean of the chosen styles, on the scale in `js/theory.js` |
-| τ, ν (one per bar) | latent tension and brightness 潜在的张力与明暗 | Gaussian process with an RBF kernel and a gentle default arch |
-| chords | 32 functional chords on a tree that follows AABA | softmax transition table, blended log-linearly across styles |
-| rhythm | 30 half-bar cells (22 whole-bar cells in 3/4) | noisy copies of the opening bar |
-| melody | pitch chain with memory of the last note and the last kind of move | log-linear potentials, normalised exactly |
+## Unknowns
 
-## Data 数据
+| Unknown | Prior |
+|---|---|
+| θ: 12 musical knobs (colour, density, syncopation, motif repetition, leap size, chord adherence, register, rise with tension, swing, laid-back timing, rubato, tempo) | Normal around the weighted mean of the chosen styles |
+| τ, ν: hidden tension and brightness, one value per bar | Gaussian process with an RBF kernel and a gentle default arch |
+| Chords: 32 functional chords | Softmax transition table on a tree that follows the form |
+| Rhythm: 30 half-bar cells, or 22 whole-bar cells in 3/4 | Noisy copies of the opening bar |
+| Melody | Pitch chain that remembers the last note and the last kind of move |
 
-1. **Your curve 你画的曲线**: `y_b ~ Normal(τ_b, σ_y)` for the bars you drew. Bars left blank are missing data. The slider “这条曲线我有几成把握” sets `σ_y`.
-2. **Virtual evidence 虚拟证据**: harmony and rhythm must express the curve, `τ_b | chord ~ Normal(T(chord), σ_H)` and likewise for brightness and rhythmic activity.
-3. **Motif 动机**: your notes are observed. Their likelihood under each chord enters the chord tree, so the motif is harmonised by inference and also informs leap size, register and chord adherence.
-4. **Locked chords 锁住的和弦** and **cadences 终止式** are evidence on chord nodes.
+## Data
 
-## Computation 计算
+1. **Your curve:** `y_b ~ Normal(τ_b, σ_y)` for the bars you drew.
+2. **Virtual evidence:** harmony and rhythm must express the curve, `τ_b | chord ~ Normal(T(chord), σ_H)`, and likewise for brightness and rhythmic activity.
+3. **Motif:** your notes are observed. Their likelihood under each chord enters the chord tree.
+4. **Locked chords and cadences:** evidence on chord nodes.
+
+## Computation
 
 `p(θ, τ, ν | data) ∝ p(θ) p(τ) p(ν) p(y | τ, ν) · Z_chords(θ, τ, ν) · Z_rhythm(θ, τ)`
 
-`Z_chords` and `Z_rhythm` are exact sums over every chord sequence and every rhythm, by upward message passing on trees. The gradient uses Fisher's identity: the derivative of a log marginal is the expected derivative of the log joint, which the downward pass supplies. NUTS samples (θ, τ, ν). Then the chords and cells are drawn backward from their exact conditional, and the melody is drawn from its own normalised chain, which integrates to one and so never enters the NUTS target.
+Each `Z` is an exact sum over all sequences, by message passing on a tree. By Fisher's identity its gradient is an expectation that the downward pass supplies. NUTS samples (θ, τ, ν). Chords and rhythms are then drawn backward from their exact conditional. The melody comes from its own normalised chain, which integrates to one and so never enters the NUTS target.
 
-## Decisions worth knowing 几个值得知道的取舍
+## Decisions worth knowing
 
-- **σ_H is set, not inferred. 听话程度是给定的，不是推断的。** Virtual evidence cannot reveal its own scale. In an early version it was a parameter and collapsed to zero, 4.5 prior standard deviations out, which made the harmony chase the curve exactly.
-- **Style proportions are fixed by you. 风格配比由你定。** Letting NUTS move them gave a bimodal posterior (R-hat 8.7 on one 32-bar blend) that overruled the user.
-- **Some knobs have no data. 有些旋钮没有数据。** Swing, laid-back timing, rubato and tempo keep their prior. The page says so.
-- **The curves are preconditioned.** Coordinates are whitened with an approximate posterior covariance. It is a linear change of variables, and cut leapfrog steps from about 32 to 8 per draw.
-- The tension and brightness numbers for chords, and all style weights, are hand-set judgements, not estimates from data.
+- **σ_H is set, not inferred.** Virtual evidence cannot reveal its own scale. As a free parameter it collapsed towards zero and made the harmony chase the curve exactly.
+- **You fix the style proportions.** Letting NUTS move them split the posterior into two modes and overruled the user.
+- **Some knobs have no data.** Swing, laid-back timing, rubato and tempo keep their prior, and the page says so.
+- **The curves are preconditioned** by a linear change of variables, which cut leapfrog steps from about 32 to 8 per draw.
+- Chord tension, chord brightness and all style weights are hand-set judgements, not estimates.
 
-## Learning a prior from music you like 用你喜欢的音乐学 prior
+## Learning a prior from MIDI
 
-A MIDI file is reduced to counts and averages: chord moves and rhythm cells update Dirichlet priors (worth 5 moves and 16 cells of the base style); tempo, swing, register, leap size and seventh-chord use update Normal priors. Pressing “多来点这样的” treats a generated piece as one more observation. The notes are discarded; only hashes of 8-note fragments are kept, for the resemblance check. Files on a quantised grid work best, since free-tempo recordings blur the rhythm counts.
+Chord moves and rhythm cells update Dirichlet priors, worth 5 moves and 16 cells of the base style. Tempo, swing, register, leap size and use of seventh chords update Normal priors.
 
-## Resemblance check 相似度检查
+## Resemblance check
 
-Runs of notes that share intervals and rhythm shape with one of 12,393 public-domain tunes are scored by how surprising they are, in bits. From 30 bits the discrete layers are redrawn, up to 20 times; if it still matches, the page says so. The library is a Bloom filter with about 1% false positives per fragment. Works in copyright are **not** in it, so it cannot rule out a resemblance to them.
+Runs of notes that share intervals and rhythm shape with one of 12,393 public-domain tunes are scored in bits by how surprising they are. From 30 bits the piece is redrawn, up to 20 times. If it still matches, the page says so. The library is a Bloom filter, so no melody can be read back from it.

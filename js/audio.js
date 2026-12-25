@@ -58,7 +58,8 @@
       this.rev = ctx.createConvolver(); this.rev.buffer = hall(ctx, 2.6); this.wet = ctx.createGain(); this.wet.gain.value = 0.5; this.rev.connect(this.wet); this.wet.connect(this.out);
     }
     async loadPiano(onp) {
-      if (this.piano || !g.PIANO_SAMPLES) return; const ks = Object.keys(g.PIANO_SAMPLES).map(Number), out = {}; let k = 0;
+      if (this.piano || g.NO_PIANO) return; for (let i = 0; !g.PIANO_SAMPLES; i++) { if (i > 300) throw new Error('samples'); await new Promise(r => setTimeout(r, 100)); }   // samples.js loads after the page
+      const ks = Object.keys(g.PIANO_SAMPLES).map(Number), out = {}; let k = 0;
       await Promise.all(ks.map(async m => { const s = atob(g.PIANO_SAMPLES[m]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); out[m] = await this.ctx.decodeAudioData(a.buffer); onp && onp(++k / ks.length); }));
       this.piano = out; this.pk = ks;
     }

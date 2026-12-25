@@ -18,7 +18,7 @@
   }
   async function save(filename, data, type) {
     if (inClaude() && !/\.(zip|svg|txt|json|md|png)$/.test(filename)) { data = zip([{ name: filename, data }]); filename = filename.replace(/\.\w+$/, m => '-' + m.slice(1) + '.zip'); type = 'application/zip'; }
-    if (inClaude()) { if (!dl) dl = await g.claude.use('downloads'); if (!dl) throw new Error('这个页面视图不支持下载'); await dl.save({ filename, data: data instanceof Uint8Array ? new Blob([data], { type }) : data }); return; }
+    if (inClaude()) { if (!dl) dl = await g.claude.use('downloads'); if (!dl) throw new Error(g.L('this view cannot save files', '这个页面视图不支持下载')); await dl.save({ filename, data: data instanceof Uint8Array ? new Blob([data], { type }) : data }); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };

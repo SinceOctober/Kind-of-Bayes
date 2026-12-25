@@ -81,10 +81,10 @@
     { k: 'dens', name: '音符密度', lo: '稀', hi: '密', sd: 0.3, f: x => x, u: x => x, min: -1.5, max: 1.8, fmt: x => x.toFixed(2) },
     { k: 'sync', name: '切分', lo: '正拍', hi: '错拍', sd: 0.3, f: x => x, u: x => x, min: -2, max: 1.8, fmt: x => x.toFixed(2) },
     { k: 'copy', name: '动机重复', lo: '一直变', hi: '反复唱', sd: 0.22, f: Math.exp, u: Math.log, min: 0.6, max: 6, fmt: x => x.toFixed(1) },
-    { k: 'leap', name: '跳进幅度', lo: '级进', hi: '大跳', sd: 0.16, f: Math.exp, u: Math.log, min: 1.2, max: 6, fmt: x => x.toFixed(1) + ' 半音' },
+    { k: 'leap', name: '跳进幅度', lo: '级进', hi: '大跳', sd: 0.16, f: Math.exp, u: Math.log, min: 1.2, max: 6, fmt: x => x.toFixed(1) + ' st' },
     { k: 'omega', name: '贴住和弦', lo: '自由', hi: '紧贴', sd: 0.18, f: Math.exp, u: Math.log, min: 0.5, max: 4, fmt: x => x.toFixed(1) },
     { k: 'reg', name: '旋律音区', lo: '低', hi: '高', sd: 1.6, f: x => x, u: x => x, min: 60, max: 84, fmt: x => ['C', '♯C', 'D', '♭E', 'E', 'F', '♯F', 'G', '♭A', 'A', '♭B', 'B'][mod(Math.round(x), 12)] + (Math.floor(Math.round(x) / 12) - 1) },
-    { k: 'span', name: '越激动越高', lo: '不动', hi: '冲上去', sd: 0.8, f: x => x, u: x => x, min: -1, max: 7, fmt: x => x.toFixed(1) + ' 半音' },
+    { k: 'span', name: '越激动越高', lo: '不动', hi: '冲上去', sd: 0.8, f: x => x, u: x => x, min: -1, max: 7, fmt: x => x.toFixed(1) + ' st' },
     { k: 'swing', name: '摇摆', lo: '平均', hi: '摇', sd: 0.35, f: x => 0.5 + 0.2 / (1 + Math.exp(-x)), u: r => -Math.log(0.2 / Math.min(0.1999, Math.max(1e-3, r - 0.5)) - 1), min: 0.5, max: 0.7, fmt: x => Math.round(x * 100) + ' : ' + (100 - Math.round(x * 100)) },
     { k: 'laid', name: '拖拍', lo: '准时', hi: '靠后', sd: 7, f: x => x, u: x => x, min: -10, max: 70, fmt: x => Math.round(x) + ' ms' },
     { k: 'rubato', name: '弹性速度', lo: '稳', hi: '自由', sd: 0.03, f: x => x, u: x => x, min: 0, max: 0.3, fmt: x => Math.round(Math.max(0, x) * 100) + '%' },
@@ -114,6 +114,10 @@
   /* Circle-of-fifths position of each root relative to the tonic, so that a flat sixth is written flat. */
   const LOF = { 0: 0, 1: -5, 2: 2, 3: -3, 4: 4, 5: -1, 6: 6, 7: 1, 8: -4, 9: 3, 10: -2, 11: 5 };
   CH.forEach(c => { c.lof = c.id === '#io' ? 7 : LOF[c.root]; });
+  const EN_STYLE = { armstrong: 'New Orleans hot jazz', holiday: 'Late torch song', ellington: 'Velvet big-band colours', parker: 'Bebop', davis: 'Cool modal jazz', coltrane: 'Major-third cycles', bach: 'Baroque counterpoint', mozart: 'Classical phrases', chopin: 'Nocturne', schumann: 'Inner voices', rachmaninoff: 'Long Russian line', debussy: 'Impressionism', hisaishi: 'Summer film score', sakamoto: 'Minimal and spare' };
+  for (const k of ORDER) S[k].en = EN_STYLE[k]; S.hisaishi.refEn = 'Joe Hisaishi'; S.sakamoto.refEn = 'Ryuichi Sakamoto';
+  const EN_P = { color: ['Harmonic colour', 'plain triads', 'ninths and outside notes'], dens: ['Note density', 'sparse', 'busy'], sync: ['Syncopation', 'on the beat', 'off the beat'], copy: ['Motif repetition', 'always new', 'sings it again'], leap: ['Leap size', 'steps', 'leaps'], omega: ['Hold to the chord', 'loose', 'tight'], reg: ['Melody register', 'low', 'high'], span: ['Rises with tension', 'stays put', 'soars'], swing: ['Swing', 'even', 'swung'], laid: ['Laid-back timing', 'on time', 'behind'], rubato: ['Rubato', 'steady', 'free'], tempo: ['Tempo', 'slow', 'fast'] };
+  for (const p of P) [p.en, p.loEn, p.hiEn] = EN_P[p.k];
   const T = { CH, IDX, K, TYPES, chordInfo, chromaIn, harmonyMatrix, cells, cellInfo, sim, rhythmWeights, P, PI, STYLES: S, ORDER, isDom, mod, parseW };
   g.Theory = T; if (typeof module !== 'undefined') module.exports = T;
 })(globalThis);

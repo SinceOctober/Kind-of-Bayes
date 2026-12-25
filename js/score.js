@@ -244,9 +244,9 @@
     const d = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let i = 0;
     const u32 = () => (d[i++] << 24 | d[i++] << 16 | d[i++] << 8 | d[i++]) >>> 0, u16 = () => d[i++] << 8 | d[i++];
     const tag = () => String.fromCharCode(d[i++], d[i++], d[i++], d[i++]);
-    if (tag() !== 'MThd') throw new Error('不是标准 MIDI 文件');
+    if (tag() !== 'MThd') throw new Error('not-midi');
     const hl = u32(), end0 = i + hl; u16(); const nt = u16(), div = u16(); i = end0;
-    if (div & 0x8000) throw new Error('不支持 SMPTE 时间码');
+    if (div & 0x8000) throw new Error('smpte');
     const tracks = []; let tempo = 120, meter = [4, 4], gotTempo = false;
     for (let k = 0; k < nt && i < d.length - 8; k++) {
       const id = tag(), len = u32(), end = Math.min(d.length, i + len); if (id !== 'MTrk') { i = end; k--; continue; }

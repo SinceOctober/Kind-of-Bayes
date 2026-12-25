@@ -150,7 +150,7 @@
     // keep the left hand under the tune
     for (const x of lh) { const top = topOf(x.t, x.t + x.d); x.p = x.p.map(p => { while (p > top - 1 && p > 40) p -= 12; return p; }); x.p = [...new Set(x.p)].sort((a, b) => a - b); }
     lh.sort((a, b) => a.t - b.t);
-    const parts = [{ id: 'RH', name: '旋律', clef: 'treble', notes: rh }, { id: 'LH', name: '伴奏', clef: 'bass', notes: lh }]; if (bass.length) parts.push({ id: 'BA', name: 'Bass', clef: 'bass', notes: bass.sort((a, b) => a.t - b.t) });
+    const parts = [{ id: 'RH', name: 'Melody', clef: 'treble', notes: rh }, { id: 'LH', name: 'Accompaniment', clef: 'bass', notes: lh }]; if (bass.length) parts.push({ id: 'BA', name: 'Bass', clef: 'bass', notes: bass.sort((a, b) => a.t - b.t) });
     const score = { title: opt.title || 'Kind of Bayes', composer: opt.composer || 'one draw from a posterior', key: { pc, mode }, beats, tempo: th.tempo, swing: th.swing, bars, chords, parts };
     return { score, theta: th, tau: Array.from(d.tau), nu: Array.from(d.nu), perf: perform(score, d, model, th, rng, true), perfFlat: perform(score, d, model, th, N.RNG(seed), false), cells: d.cells.map(c => c.s), real: realised(d, model) };
   }
