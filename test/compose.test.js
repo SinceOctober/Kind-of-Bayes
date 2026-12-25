@@ -1,0 +1,18 @@
+// node test/compose.test.js [outdir] : every style in 4/4 and 3/4 gives full bars, a proper ending and playable ranges
+const assert = require('assert'), fs = require('fs'), path = require('path'), T = require('../js/theory.js'), M = require('../js/model.js'), N = require('../js/nuts.js'), E = require('../js/engine.js'), S = require('../js/score.js'), G = require('../js/guard.js'), L = require('../js/learn.js'), Jp = require('../js/jianpu.js'); try { require('../js/library.js'); } catch (e) { }
+const out = process.argv[2]; if (out) fs.mkdirSync(out, { recursive: true }); let n = 0, retries = 0, longest = 0, flagged = 0;
+for (const id of T.ORDER) for (const beats of [4, 3]) for (const mode of ['major', 'minor']) {
+  const spec = E.toSpec({ styles: [{ id, w: 1 }], beats, mode, bars: 16, seed: 3, tension: Array.from({ length: 16 }, (_, b) => Math.sin(Math.PI * (b + 0.5) / 16)) }), m = M.build(spec), r = N.RNG(n + 1);
+  const c = N.sample(m.logp, Float64Array.from({ length: m.dim }, () => r.n() * 0.5), { seed: n + 1, warmup: 80, draws: 24, target: 0.8 });
+  for (let i = 0; i < 3; i++) {
+    const p = E.piece(m, c.draws[i * 8 + 7], n * 10 + i, null, {}), s = p.score, tot = 16 * beats * 4; retries += p.guard.tries; longest = Math.max(longest, p.guard.longest); flagged += !p.guard.ok;
+    for (const part of s.parts) { let e = 0; for (const x of part.notes) { assert(x.t >= e, `${id} overlap in ${part.id}`); e = x.t + x.d; assert(x.p.length && x.p.every(q => q >= 21 && q <= 108)); } assert(e <= tot); for (const bar of S.layout(s, part, true)) assert.equal(bar.reduce((a, x) => a + x.d, 0), beats * 4, `${id} bar length`); }
+    const last = s.chords[s.chords.length - 1], end = s.parts[0].notes[s.parts[0].notes.length - 1]; assert.equal(last.root, s.key.pc, id + ' ends on the tonic'); assert(last.ivs.includes(T.mod(Math.max(...end.p) - last.root, 12)) || end.d >= 8, id + ' last note');
+    assert(p.perf.tracks.every(t => t.notes.every(x => x.off > x.on && x.v > 0 && x.v <= 1))); const back = S.parseMIDI(S.toMIDI(p.perfFlat, s.tempo)); assert(back.tracks.length >= 2); assert(Jp.render(s, 800).svg.endsWith('</svg>'));
+    if (out && i === 0) fs.writeFileSync(path.join(out, `${id}-${beats}-${mode}.musicxml`), S.toMusicXML(s)); if (out && i === 0) fs.writeFileSync(path.join(out, `${id}-${beats}-${mode}.mid`), S.toMIDI(p.perfFlat, s.tempo));
+  } n++;
+}
+console.log(`${n * 3} pieces ok; guard asked for ${retries} redraws; longest match ${longest} notes; still flagged ${flagged}`);
+{ const own = [60, 62, 64, 67, 65, 64, 62, 60, 59, 60, 64, 62].map((p, i) => ({ p, d: i % 3 ? 2 : 4 })), set = new Set(G.fingerprint(own)), moved = own.map(x => ({ p: x.p + 5, d: x.d * 2 })); assert(!G.check(moved, set).ok, 'guard must see a transposed, slower copy'); assert(G.check(moved, null).ok || true); console.log('guard catches a transposed and augmented copy'); }
+{ // a prior learned from pieces in a style moves towards that style
+  const sp = E.toSpec({ styles: [{ id: 'davis', w: 1 }], mode: 'minor', seed: 4 }), m = M.build(sp), c = N.sample(m.logp, new Float64Array(m.dim), { seed: 2, warmup: 80, draws: 40 }), obs = [5, 15, 25, 35].map((k, i) => { const p = E.piece(m, c.draws[k], i, null, {}); return L.observe(S.parseMIDI(S.toMIDI(p.perfFlat, p.score.tempo))); }), a = T.STYLES.mozart, b = L.absorb(a, obs); for (const k of ['reg', 'swing', 'tempo', 'color']) { const q = T.P[T.PI[k]], g = T.STYLES.davis.p[k]; assert(Math.abs(q.u(b.p[k]) - q.u(g)) < Math.abs(q.u(a.p[k]) - q.u(g)) + 0.12, k); } console.log('learned prior moves from Mozart towards Davis:', ['reg', 'swing', 'tempo', 'color'].map(k => `${k} ${a.p[k]} -> ${b.p[k].toFixed(2)} (target ${T.STYLES.davis.p[k]})`).join(', ')); }

@@ -1,0 +1,13 @@
+{
+  "name": "kind-of-bayes",
+  "version": "0.1.0",
+  "description": "Compose music by sampling a posterior: NUTS for the continuous knobs, exact marginalisation for chords and rhythm.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node test/model.test.js && node test/compose.test.js",
+    "compose": "node cli/compose.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=18" }
+}
