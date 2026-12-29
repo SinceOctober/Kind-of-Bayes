@@ -4,7 +4,7 @@
 
 Draw a curve of feeling, choose composers as your prior, and sample a piece of music from the posterior.
 
-**[Open the app](https://sinceoctober.github.io/Kind-of-Bayes/)** | [User guide](docs/GUIDE.md) | [The model](docs/MODEL.md) | Sister project: [NUTcracker](https://github.com/SinceOctober/NUTcracker)
+**[Open the app](https://sinceoctober.github.io/Kind-of-Bayes/)** | [User guide](docs/GUIDE.md) | [The model](docs/MODEL.md) | Related project: [NUTcracker](https://github.com/SinceOctober/NUTcracker)
 
 Everything runs in your browser: a No-U-Turn Sampler written from scratch, a structured model of harmony, rhythm and melody, a sampled piano, staff notation and jianpu (numbered notation). There is no server and no neural network.
 
